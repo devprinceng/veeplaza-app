@@ -1,6 +1,6 @@
 "use client"
 
-import { createContext, useContext, useReducer, useEffect, type ReactNode } from "react"
+import { createContext, useContext, useReducer, useEffect, useState, type ReactNode } from "react"
 import { useToast } from "@/hooks/use-toast"
 
 interface CartItem {
@@ -37,7 +37,6 @@ type CartAction =
   | { type: "UPDATE_QUANTITY"; payload: { id: string; quantity: number } }
   | { type: "CLEAR_CART" }
   | { type: "LOAD_CART"; payload: CartState }
-  | { type: "SET_LOADING"; payload: boolean }
 
 function cartReducer(state: CartState, action: CartAction): CartState {
   switch (action.type) {
@@ -51,7 +50,6 @@ function cartReducer(state: CartState, action: CartAction): CartState {
         const newQuantity = Math.min(existingItem.quantity + 1, existingItem.maxStock)
         
         if (newQuantity === existingItem.quantity) {
-          // Already at max stock
           return state
         }
 
@@ -113,10 +111,7 @@ export function Providers({ children }: { children: ReactNode }) {
     total: 0,
     itemCount: 0,
   })
-  const [isLoading, setIsLoading] = useReducer(
-    (state: boolean, action: { type: "SET_LOADING"; payload: boolean }) => action.payload,
-    false
-  )
+  const [isLoading, setIsLoading] = useState(false)
   const { toast } = useToast()
 
   // Load cart from localStorage on mount
