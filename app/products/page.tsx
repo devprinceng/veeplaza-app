@@ -8,191 +8,125 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Star, ShoppingCart, Heart, Grid, List } from "lucide-react"
+import { Star, ShoppingCart, Heart, Grid, List, Loader2 } from 'lucide-react'
 import { useCart } from "@/components/providers"
 import { useToast } from "@/hooks/use-toast"
 
 interface Product {
-  id: string
+  _id: string
   name: string
   price: number
   originalPrice?: number
-  image: string
+  images: Array<{ url: string; alt: string }>
   rating: number
-  reviews: number
+  reviewCount: number
   slug: string
   category: string
   isNew?: boolean
   isSale?: boolean
   description: string
+  stock: number
+  vendor: {
+    _id: string
+    businessName: string
+    storeSlug: string
+    storeLogo?: string
+    stats: {
+      rating: number
+    }
+  }
 }
 
-// Mock products data
-const allProducts: Product[] = [
-  {
-    id: "1",
-    name: "Premium Wireless Headphones",
-    price: 199.99,
-    originalPrice: 299.99,
-    image: "/placeholder.svg?height=300&width=300",
-    rating: 4.8,
-    reviews: 124,
-    slug: "premium-wireless-headphones",
-    category: "Electronics",
-    isSale: true,
-    description: "High-quality wireless headphones with noise cancellation",
-  },
-  {
-    id: "2",
-    name: "Minimalist Watch Collection",
-    price: 149.99,
-    image: "/placeholder.svg?height=300&width=300",
-    rating: 4.9,
-    reviews: 89,
-    slug: "minimalist-watch-collection",
-    category: "Accessories",
-    isNew: true,
-    description: "Elegant minimalist watch with premium materials",
-  },
-  {
-    id: "3",
-    name: "Organic Cotton T-Shirt",
-    price: 29.99,
-    originalPrice: 39.99,
-    image: "/placeholder.svg?height=300&width=300",
-    rating: 4.7,
-    reviews: 203,
-    slug: "organic-cotton-t-shirt",
-    category: "Clothing",
-    isSale: true,
-    description: "Comfortable organic cotton t-shirt in various colors",
-  },
-  {
-    id: "4",
-    name: "Smart Fitness Tracker",
-    price: 89.99,
-    image: "/placeholder.svg?height=300&width=300",
-    rating: 4.6,
-    reviews: 156,
-    slug: "smart-fitness-tracker",
-    category: "Electronics",
-    isNew: true,
-    description: "Advanced fitness tracker with heart rate monitoring",
-  },
-  {
-    id: "5",
-    name: "Leather Crossbody Bag",
-    price: 79.99,
-    originalPrice: 99.99,
-    image: "/placeholder.svg?height=300&width=300",
-    rating: 4.8,
-    reviews: 92,
-    slug: "leather-crossbody-bag",
-    category: "Accessories",
-    isSale: true,
-    description: "Genuine leather crossbody bag with multiple compartments",
-  },
-  {
-    id: "6",
-    name: "Wireless Charging Pad",
-    price: 39.99,
-    image: "/placeholder.svg?height=300&width=300",
-    rating: 4.5,
-    reviews: 78,
-    slug: "wireless-charging-pad",
-    category: "Electronics",
-    description: "Fast wireless charging pad compatible with all devices",
-  },
-  {
-    id: "7",
-    name: "Designer Sunglasses",
-    price: 129.99,
-    originalPrice: 179.99,
-    image: "/placeholder.svg?height=300&width=300",
-    rating: 4.7,
-    reviews: 145,
-    slug: "designer-sunglasses",
-    category: "Accessories",
-    isSale: true,
-    description: "Stylish designer sunglasses with UV protection",
-  },
-  {
-    id: "8",
-    name: "Bluetooth Speaker",
-    price: 69.99,
-    image: "/placeholder.svg?height=300&width=300",
-    rating: 4.4,
-    reviews: 112,
-    slug: "bluetooth-speaker",
-    category: "Electronics",
-    description: "Portable Bluetooth speaker with excellent sound quality",
-  },
-]
-
 export default function ProductsPage() {
-  const [products, setProducts] = useState<Product[]>(allProducts)
+  const [products, setProducts] = useState<Product[]>([])
+  const [loading, setLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState("")
   const [selectedCategory, setSelectedCategory] = useState("all")
-  const [sortBy, setSortBy] = useState("featured")
+  const [sortBy, setSortBy] = useState("createdAt")
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid")
   const [favorites, setFavorites] = useState<Set<string>>(new Set())
+  const [pagination, setPagination] = useState({
+    page: 1,
+    limit: 12,
+    total: 0,
+    pages: 0
+  })
 
   const { addToCart } = useCart()
   const { toast } = useToast()
 
-  const categories = ["all", ...Array.from(new Set(allProducts.map((p) => p.category)))]
+  const categories = [
+    "all",
+    "electronics",
+    "fashion", 
+    "home-garden",
+    "sports",
+    "arts-crafts",
+    "automotive",
+    "baby-kids",
+    "books-media"
+  ]
 
   useEffect(() => {
-    let filtered = allProducts
+    fetchProducts()
+  }, [searchTerm, selectedCategory, sortBy, pagination.page])
 
-    // Filter by search term
-    if (searchTerm) {
-      filtered = filtered.filter(
-        (product) =>
-          product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          product.description.toLowerCase().includes(searchTerm.toLowerCase()),
-      )
+  const fetchProducts = async () => {
+    setLoading(true)
+    try {
+      const params = new URLSearchParams({
+        page: pagination.page.toString(),
+        limit: pagination.limit.toString(),
+        sort: sortBy,
+        order: "desc"
+      })
+
+      if (searchTerm) params.append("search", searchTerm)
+      if (selectedCategory !== "all") params.append("category", selectedCategory)
+
+      const response = await fetch(`/api/products?${params}`)
+      const data = await response.json()
+
+      if (response.ok) {
+        setProducts(data.products)
+        setPagination(data.pagination)
+      } else {
+        toast({
+          title: "Error",
+          description: "Failed to fetch products",
+          variant: "destructive"
+        })
+      }
+    } catch (error) {
+      toast({
+        title: "Error", 
+        description: "Failed to fetch products",
+        variant: "destructive"
+      })
+    } finally {
+      setLoading(false)
     }
-
-    // Filter by category
-    if (selectedCategory !== "all") {
-      filtered = filtered.filter((product) => product.category === selectedCategory)
-    }
-
-    // Sort products
-    switch (sortBy) {
-      case "price-low":
-        filtered.sort((a, b) => a.price - b.price)
-        break
-      case "price-high":
-        filtered.sort((a, b) => b.price - a.price)
-        break
-      case "rating":
-        filtered.sort((a, b) => b.rating - a.rating)
-        break
-      case "newest":
-        filtered.sort((a, b) => (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0))
-        break
-      default:
-        // Keep original order for 'featured'
-        break
-    }
-
-    setProducts(filtered)
-  }, [searchTerm, selectedCategory, sortBy])
+  }
 
   const handleAddToCart = (product: Product) => {
+    if (product.stock === 0) {
+      toast({
+        title: "Out of stock",
+        description: "This product is currently out of stock",
+        variant: "destructive"
+      })
+      return
+    }
+
     addToCart({
-      id: product.id,
+      id: product._id,
       name: product.name,
       price: product.price,
-      image: product.image,
+      image: product.images[0]?.url || "/placeholder.svg?height=300&width=300",
       slug: product.slug,
-    })
-
-    toast({
-      title: "Added to cart",
-      description: `${product.name} has been added to your cart.`,
+      vendorId: product.vendor._id,
+      vendorName: product.vendor.businessName,
+      maxStock: product.stock
     })
   }
 
@@ -206,6 +140,14 @@ export default function ProductsPage() {
       }
       return newFavorites
     })
+  }
+
+  if (loading && products.length === 0) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin" />
+      </div>
+    )
   }
 
   return (
@@ -242,7 +184,7 @@ export default function ProductsPage() {
                 <SelectContent>
                   {categories.map((category) => (
                     <SelectItem key={category} value={category}>
-                      {category === "all" ? "All Categories" : category}
+                      {category === "all" ? "All Categories" : category.replace("-", " ").replace(/\b\w/g, l => l.toUpperCase())}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -257,11 +199,10 @@ export default function ProductsPage() {
                   <SelectValue placeholder="Sort by" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="featured">Featured</SelectItem>
-                  <SelectItem value="newest">Newest</SelectItem>
-                  <SelectItem value="price-low">Price: Low to High</SelectItem>
-                  <SelectItem value="price-high">Price: High to Low</SelectItem>
+                  <SelectItem value="createdAt">Newest</SelectItem>
+                  <SelectItem value="price">Price: Low to High</SelectItem>
                   <SelectItem value="rating">Highest Rated</SelectItem>
+                  <SelectItem value="sales">Best Selling</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -294,7 +235,7 @@ export default function ProductsPage() {
         {/* Results Count */}
         <div className="flex justify-between items-center mb-6">
           <p className="text-gray-600">
-            Showing {products.length} of {allProducts.length} products
+            Showing {products.length} of {pagination.total} products
           </p>
         </div>
 
@@ -303,13 +244,13 @@ export default function ProductsPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {products.map((product) => (
               <Card
-                key={product.id}
+                key={product._id}
                 className="group hover:shadow-xl transition-all duration-300 border-0 shadow-md overflow-hidden"
               >
                 <div className="relative overflow-hidden">
                   <Link href={`/products/${product.slug}`}>
                     <Image
-                      src={product.image || "/placeholder.svg"}
+                      src={product.images[0]?.url || "/placeholder.svg?height=300&width=300"}
                       alt={product.name}
                       width={300}
                       height={300}
@@ -321,15 +262,16 @@ export default function ProductsPage() {
                   <div className="absolute top-3 left-3 flex flex-col gap-2">
                     {product.isNew && <Badge className="bg-green-500 text-white">New</Badge>}
                     {product.isSale && <Badge className="bg-red-500 text-white">Sale</Badge>}
+                    {product.stock === 0 && <Badge className="bg-gray-500 text-white">Out of Stock</Badge>}
                   </div>
 
                   {/* Favorite Button */}
                   <button
-                    onClick={() => toggleFavorite(product.id)}
+                    onClick={() => toggleFavorite(product._id)}
                     className="absolute top-3 right-3 p-2 bg-white rounded-full shadow-md hover:shadow-lg transition-all duration-200 opacity-0 group-hover:opacity-100"
                   >
                     <Heart
-                      className={`w-4 h-4 ${favorites.has(product.id) ? "fill-red-500 text-red-500" : "text-gray-600"}`}
+                      className={`w-4 h-4 ${favorites.has(product._id) ? "fill-red-500 text-red-500" : "text-gray-600"}`}
                     />
                   </button>
 
@@ -337,23 +279,31 @@ export default function ProductsPage() {
                   <div className="absolute bottom-3 left-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                     <Button
                       onClick={() => handleAddToCart(product)}
-                      className="w-full bg-purple-600 hover:bg-purple-700 text-white"
+                      disabled={product.stock === 0}
+                      className="w-full bg-purple-600 hover:bg-purple-700 text-white disabled:bg-gray-400"
                       size="sm"
                     >
                       <ShoppingCart className="w-4 h-4 mr-2" />
-                      Add to Cart
+                      {product.stock === 0 ? "Out of Stock" : "Add to Cart"}
                     </Button>
                   </div>
                 </div>
 
                 <CardContent className="p-4">
                   <div className="space-y-2">
-                    <div className="text-sm text-purple-600 font-medium">{product.category}</div>
+                    <div className="text-sm text-purple-600 font-medium">
+                      {product.category.replace("-", " ").replace(/\b\w/g, l => l.toUpperCase())}
+                    </div>
                     <Link href={`/products/${product.slug}`}>
                       <h3 className="font-semibold text-gray-900 hover:text-purple-600 transition-colors line-clamp-2">
                         {product.name}
                       </h3>
                     </Link>
+                    <div className="text-sm text-gray-600">
+                      by <Link href={`/vendors/${product.vendor.storeSlug}`} className="hover:text-purple-600">
+                        {product.vendor.businessName}
+                      </Link>
+                    </div>
                     <div className="flex items-center space-x-1">
                       {[...Array(5)].map((_, i) => (
                         <Star
@@ -363,13 +313,16 @@ export default function ProductsPage() {
                           }`}
                         />
                       ))}
-                      <span className="text-xs text-gray-600 ml-1">({product.reviews})</span>
+                      <span className="text-xs text-gray-600 ml-1">({product.reviewCount})</span>
                     </div>
                     <div className="flex items-center space-x-2">
                       <span className="text-lg font-bold text-gray-900">${product.price}</span>
                       {product.originalPrice && (
                         <span className="text-sm text-gray-500 line-through">${product.originalPrice}</span>
                       )}
+                    </div>
+                    <div className="text-sm text-gray-600">
+                      {product.stock > 0 ? `${product.stock} in stock` : "Out of stock"}
                     </div>
                   </div>
                 </CardContent>
@@ -379,12 +332,12 @@ export default function ProductsPage() {
         ) : (
           <div className="space-y-4">
             {products.map((product) => (
-              <Card key={product.id} className="overflow-hidden">
+              <Card key={product._id} className="overflow-hidden">
                 <div className="flex flex-col md:flex-row">
                   <div className="relative md:w-48 h-48 md:h-auto">
                     <Link href={`/products/${product.slug}`}>
                       <Image
-                        src={product.image || "/placeholder.svg"}
+                        src={product.images[0]?.url || "/placeholder.svg?height=300&width=300"}
                         alt={product.name}
                         width={300}
                         height={200}
@@ -395,18 +348,26 @@ export default function ProductsPage() {
                     <div className="absolute top-3 left-3 flex flex-col gap-2">
                       {product.isNew && <Badge className="bg-green-500 text-white">New</Badge>}
                       {product.isSale && <Badge className="bg-red-500 text-white">Sale</Badge>}
+                      {product.stock === 0 && <Badge className="bg-gray-500 text-white">Out of Stock</Badge>}
                     </div>
                   </div>
 
                   <CardContent className="flex-1 p-6">
                     <div className="flex flex-col md:flex-row md:items-center justify-between h-full">
                       <div className="space-y-2 flex-1">
-                        <div className="text-sm text-purple-600 font-medium">{product.category}</div>
+                        <div className="text-sm text-purple-600 font-medium">
+                          {product.category.replace("-", " ").replace(/\b\w/g, l => l.toUpperCase())}
+                        </div>
                         <Link href={`/products/${product.slug}`}>
                           <h3 className="text-xl font-semibold text-gray-900 hover:text-purple-600 transition-colors">
                             {product.name}
                           </h3>
                         </Link>
+                        <div className="text-sm text-gray-600">
+                          by <Link href={`/vendors/${product.vendor.storeSlug}`} className="hover:text-purple-600">
+                            {product.vendor.businessName}
+                          </Link>
+                        </div>
                         <p className="text-gray-600">{product.description}</p>
                         <div className="flex items-center space-x-2">
                           <div className="flex items-center">
@@ -420,7 +381,7 @@ export default function ProductsPage() {
                             ))}
                           </div>
                           <span className="text-sm text-gray-600">
-                            {product.rating} ({product.reviews} reviews)
+                            {product.rating} ({product.reviewCount} reviews)
                           </span>
                         </div>
                       </div>
@@ -431,23 +392,27 @@ export default function ProductsPage() {
                           {product.originalPrice && (
                             <div className="text-sm text-gray-500 line-through">${product.originalPrice}</div>
                           )}
+                          <div className="text-sm text-gray-600 mt-1">
+                            {product.stock > 0 ? `${product.stock} in stock` : "Out of stock"}
+                          </div>
                         </div>
 
                         <div className="flex space-x-2">
                           <button
-                            onClick={() => toggleFavorite(product.id)}
+                            onClick={() => toggleFavorite(product._id)}
                             className="p-2 border border-gray-300 rounded-lg hover:border-purple-600 transition-colors"
                           >
                             <Heart
-                              className={`w-5 h-5 ${favorites.has(product.id) ? "fill-red-500 text-red-500" : "text-gray-600"}`}
+                              className={`w-5 h-5 ${favorites.has(product._id) ? "fill-red-500 text-red-500" : "text-gray-600"}`}
                             />
                           </button>
                           <Button
                             onClick={() => handleAddToCart(product)}
-                            className="bg-purple-600 hover:bg-purple-700 text-white"
+                            disabled={product.stock === 0}
+                            className="bg-purple-600 hover:bg-purple-700 text-white disabled:bg-gray-400"
                           >
                             <ShoppingCart className="w-4 h-4 mr-2" />
-                            Add to Cart
+                            {product.stock === 0 ? "Out of Stock" : "Add to Cart"}
                           </Button>
                         </div>
                       </div>
@@ -460,10 +425,43 @@ export default function ProductsPage() {
         )}
 
         {/* No Results */}
-        {products.length === 0 && (
+        {products.length === 0 && !loading && (
           <div className="text-center py-12">
             <div className="text-gray-500 text-lg mb-4">No products found</div>
             <p className="text-gray-400">Try adjusting your search or filter criteria</p>
+          </div>
+        )}
+
+        {/* Pagination */}
+        {pagination.pages > 1 && (
+          <div className="flex justify-center mt-8">
+            <div className="flex space-x-2">
+              <Button
+                variant="outline"
+                disabled={pagination.page === 1}
+                onClick={() => setPagination(prev => ({ ...prev, page: prev.page - 1 }))}
+              >
+                Previous
+              </Button>
+              
+              {[...Array(pagination.pages)].map((_, i) => (
+                <Button
+                  key={i + 1}
+                  variant={pagination.page === i + 1 ? "default" : "outline"}
+                  onClick={() => setPagination(prev => ({ ...prev, page: i + 1 }))}
+                >
+                  {i + 1}
+                </Button>
+              ))}
+              
+              <Button
+                variant="outline"
+                disabled={pagination.page === pagination.pages}
+                onClick={() => setPagination(prev => ({ ...prev, page: prev.page + 1 }))}
+              >
+                Next
+              </Button>
+            </div>
           </div>
         )}
       </div>
