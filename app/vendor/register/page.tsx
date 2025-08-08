@@ -297,7 +297,7 @@ export default function VendorRegisterPage() {
                       required
                       value={formData.phone}
                       onChange={(e) => handleInputChange("phone", e.target.value)}
-                      placeholder="e.g. 09051xxxxxx"
+                      placeholder="+1 (555) 123-4567"
                     />
                   </div>
                 </div>
