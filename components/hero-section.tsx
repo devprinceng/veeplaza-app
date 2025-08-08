@@ -1,0 +1,106 @@
+import Link from "next/link"
+import Image from "next/image"
+import { Button } from "@/components/ui/button"
+import { ArrowRight, Star } from "lucide-react"
+
+export function HeroSection() {
+  return (
+    <section className="relative bg-gradient-to-br from-purple-50 to-white overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+          {/* Left Content */}
+          <div className="space-y-8 animate-fade-in">
+            <div className="space-y-4">
+              <div className="flex items-center space-x-2">
+                <div className="flex items-center space-x-1">
+                  {[...Array(5)].map((_, i) => (
+                    <Star key={i} className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                  ))}
+                </div>
+                <span className="text-sm text-gray-600">Trusted by 10,000+ customers</span>
+              </div>
+
+              <h1 className="text-4xl md:text-6xl font-bold text-gray-900 leading-tight">
+                Discover Amazing
+                <span className="text-purple-600 block">Products</span>
+              </h1>
+
+              <p className="text-xl text-gray-600 leading-relaxed">
+                Shop the latest trends and timeless classics. Quality products, unbeatable prices, and exceptional
+                service - all in one place.
+              </p>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-4">
+              <Link href="/products">
+                <Button
+                  size="lg"
+                  className="bg-purple-600 hover:bg-purple-700 text-white px-8 py-3 rounded-lg font-semibold transition-all duration-200 transform hover:scale-105"
+                >
+                  Shop Now
+                  <ArrowRight className="ml-2 w-5 h-5" />
+                </Button>
+              </Link>
+
+              <Link href="/categories">
+                <Button
+                  variant="outline"
+                  size="lg"
+                  className="border-purple-600 text-purple-600 hover:bg-purple-50 px-8 py-3 rounded-lg font-semibold transition-all duration-200 bg-transparent"
+                >
+                  Browse Categories
+                </Button>
+              </Link>
+            </div>
+
+            {/* Stats */}
+            <div className="grid grid-cols-3 gap-8 pt-8">
+              <div className="text-center">
+                <div className="text-2xl font-bold text-purple-600">50K+</div>
+                <div className="text-sm text-gray-600">Products</div>
+              </div>
+              <div className="text-center">
+                <div className="text-2xl font-bold text-purple-600">24/7</div>
+                <div className="text-sm text-gray-600">Support</div>
+              </div>
+              <div className="text-center">
+                <div className="text-2xl font-bold text-purple-600">Free</div>
+                <div className="text-sm text-gray-600">Shipping</div>
+              </div>
+            </div>
+          </div>
+
+          {/* Right Content - Hero Image */}
+          <div className="relative">
+            <div className="relative z-10">
+              <Image
+                src="/placeholder.svg?height=600&width=600"
+                alt="Hero Product"
+                width={600}
+                height={600}
+                className="rounded-2xl shadow-2xl"
+                priority
+              />
+            </div>
+
+            {/* Floating Elements */}
+            <div className="absolute -top-4 -right-4 bg-white rounded-lg shadow-lg p-4 z-20">
+              <div className="flex items-center space-x-2">
+                <div className="w-3 h-3 bg-green-500 rounded-full"></div>
+                <span className="text-sm font-medium">Free Shipping</span>
+              </div>
+            </div>
+
+            <div className="absolute -bottom-4 -left-4 bg-purple-600 text-white rounded-lg shadow-lg p-4 z-20">
+              <div className="text-sm font-medium">50% OFF</div>
+              <div className="text-xs opacity-90">Limited Time</div>
+            </div>
+
+            {/* Background Decoration */}
+            <div className="absolute inset-0 bg-gradient-to-br from-purple-100 to-purple-50 rounded-2xl transform rotate-3 scale-105 -z-10"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
