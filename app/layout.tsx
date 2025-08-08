@@ -1,19 +1,17 @@
-import type React from "react"
 import type { Metadata } from "next"
-import { Inter } from "next/font/google"
+import { Inter } from 'next/font/google'
 import "./globals.css"
-import { Providers } from "@/components/providers"
 import { Navbar } from "@/components/navbar"
 import { Footer } from "@/components/footer"
+import { Providers } from "@/components/providers"
+import { AuthProvider } from "@/components/auth-provider"
 import { Toaster } from "@/components/ui/toaster"
 
 const inter = Inter({ subsets: ["latin"] })
 
 export const metadata: Metadata = {
   title: "MyCommerce - Multi-Vendor Marketplace",
-  description: "The best place to buy and sell online. Join thousands of vendors and customers.",
-  keywords: ["ecommerce", "marketplace", "vendors", "shopping", "online store"],
-    generator: 'v0.dev'
+  description: "A modern multi-vendor eCommerce platform",
 }
 
 export default function RootLayout({
@@ -24,14 +22,18 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={inter.className}>
-        <Providers>
-          <div className="min-h-screen flex flex-col">
-            <Navbar />
-            <main className="flex-1">{children}</main>
-            <Footer />
-          </div>
-          <Toaster />
-        </Providers>
+        <AuthProvider>
+          <Providers>
+            <div className="min-h-screen flex flex-col">
+              <Navbar />
+              <main className="flex-1">
+                {children}
+              </main>
+              <Footer />
+            </div>
+            <Toaster />
+          </Providers>
+        </AuthProvider>
       </body>
     </html>
   )
