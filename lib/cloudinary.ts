@@ -15,7 +15,7 @@ export const uploadToCloudinary = async (file: File, folder: string): Promise<st
       cloudinary.uploader
         .upload_stream(
           {
-            folder: `mycommerce/${folder}`,
+            folder: `veeplaza/${folder}`,
             resource_type: "auto",
             transformation: [
               { quality: "auto", fetch_format: "auto" },

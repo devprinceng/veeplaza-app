@@ -10,7 +10,7 @@ import { Toaster } from "@/components/ui/toaster"
 const inter = Inter({ subsets: ["latin"] })
 
 export const metadata: Metadata = {
-  title: "MyCommerce - Multi-Vendor Marketplace",
+  title: "VeePlaza - Multi-Vendor Marketplace",
   description: "A modern multi-vendor eCommerce platform",
 }
 

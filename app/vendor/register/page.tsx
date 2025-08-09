@@ -163,7 +163,7 @@ export default function VendorRegisterPage() {
         <div className="text-center mb-8">
           <Link href="/" className="flex items-center justify-center space-x-2 mb-6">
             <ShoppingBag className="h-8 w-8 text-purple-600" />
-            <span className="text-2xl font-bold text-gray-900">MyCommerce</span>
+            <span className="text-2xl font-bold text-gray-900">VeePlaza</span>
           </Link>
           <h2 className="text-3xl font-bold text-gray-900">Become a Vendor</h2>
           <p className="mt-2 text-sm text-gray-600">

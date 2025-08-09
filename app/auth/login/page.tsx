@@ -47,13 +47,14 @@ export default function LoginPage() {
       if (response.ok) {
         toast({
           title: "Login successful!",
-          description: `Welcome back, ${data.user.firstName}!`,
+          description: `Welcome back, ${data.user.firstName} oh!`,
         })
 
         // Redirect based on user role
         if (data.user.role === "admin") {
           router.push("/admin")
         } else if (data.user.role === "vendor") {
+          console.log("Redirecting to vendor dashboard")
           router.push("/vendor/dashboard")
         } else {
           router.push("/")
@@ -83,7 +84,7 @@ export default function LoginPage() {
         <div className="text-center">
           <Link href="/" className="flex items-center justify-center space-x-2 mb-6">
             <ShoppingBag className="h-8 w-8 text-purple-600" />
-            <span className="text-2xl font-bold text-gray-900">MyCommerce</span>
+            <span className="text-2xl font-bold text-gray-900">VeePlaza</span>
           </Link>
           <h2 className="text-3xl font-bold text-gray-900">Sign in to your account</h2>
           <p className="mt-2 text-sm text-gray-600">
@@ -227,7 +228,7 @@ export default function LoginPage() {
                   <div className="w-full border-t border-gray-300" />
                 </div>
                 <div className="relative flex justify-center text-sm">
-                  <span className="px-2 bg-white text-gray-500">New to MyCommerce?</span>
+                  <span className="px-2 bg-white text-gray-500">New to VeePlaza?</span>
                 </div>
               </div>
 
@@ -254,8 +255,8 @@ export default function LoginPage() {
           </CardHeader>
           <CardContent className="text-xs text-blue-700 space-y-1">
             <p><strong>Customer:</strong> john@example.com / password123</p>
-            <p><strong>Vendor:</strong> vendor1@mycommerce.com / vendor123</p>
-            <p><strong>Admin:</strong> admin@mycommerce.com / admin123</p>
+            <p><strong>Vendor:</strong> vendor1@veeplaza.com / vendor123</p>
+            <p><strong>Admin:</strong> admin@veeplaza.com / admin123</p>
           </CardContent>
         </Card>
       </div>

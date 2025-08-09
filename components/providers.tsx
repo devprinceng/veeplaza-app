@@ -118,14 +118,14 @@ export function Providers({ children }: { children: ReactNode }) {
   useEffect(() => {
     const loadCart = () => {
       try {
-        const savedCart = localStorage.getItem("mycommerce-cart")
+        const savedCart = localStorage.getItem("veeplaza-cart")
         if (savedCart) {
           const parsedCart = JSON.parse(savedCart)
           dispatch({ type: "LOAD_CART", payload: parsedCart })
         }
       } catch (error) {
         console.error("Error loading cart from localStorage:", error)
-        localStorage.removeItem("mycommerce-cart")
+        localStorage.removeItem("veeplaza-cart")
       }
     }
 
@@ -135,7 +135,7 @@ export function Providers({ children }: { children: ReactNode }) {
   // Save cart to localStorage whenever it changes
   useEffect(() => {
     try {
-      localStorage.setItem("mycommerce-cart", JSON.stringify(state))
+      localStorage.setItem("veeplaza-cart", JSON.stringify(state))
     } catch (error) {
       console.error("Error saving cart to localStorage:", error)
     }

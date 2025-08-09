@@ -48,7 +48,7 @@ export function VendorCTA() {
                 <span className="block text-yellow-300">Join Our Marketplace</span>
               </h2>
               <p className="text-xl text-purple-100">
-                Turn your passion into profit. Join thousands of successful vendors already selling on MyCommerce.
+                Turn your passion into profit. Join thousands of successful vendors already selling on VeePlaza.
               </p>
             </div>
 

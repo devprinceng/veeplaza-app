@@ -4,6 +4,7 @@ import { verifyToken } from '@/lib/auth'
 
 export function middleware(request: NextRequest) {
     const token = request.cookies.get('auth-token')?.value
+    console.log("token x:", token)
 
     // Protected routes
     const protectedRoutes = ['/admin', '/vendor', '/checkout', '/orders']
@@ -16,11 +17,14 @@ export function middleware(request: NextRequest) {
 
     if (isProtectedRoute) {
         if (!token) {
-            return NextResponse.redirect(new URL('/auth/login', request.url))
+            console.log("No token found, redirecting to login");
+
+            return NextResponse.redirect(new URL('/', request.url))
         }
 
         try {
             const user = verifyToken(token)
+            console.log("user token:", user)
 
             // Check vendor routes
             if (vendorRoutes.some(route => request.nextUrl.pathname.startsWith(route))) {
@@ -37,6 +41,7 @@ export function middleware(request: NextRequest) {
             }
 
         } catch (error) {
+            console.error("Token verification failed:", error)
             return NextResponse.redirect(new URL('/auth/login', request.url))
         }
     }
@@ -45,5 +50,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-    matcher: ['/admin/:path*', '/vendor/:path*', '/checkout', '/orders/:path*']
+    matcher: ['/admin/:path*', '/vendor/:path*', '/checkout', '/orders/:path*'],
 }

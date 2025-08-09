@@ -155,7 +155,7 @@ async function seedUsers() {
     {
       firstName: "Admin",
       lastName: "User",
-      email: "admin@mycommerce.com",
+      email: "admin@veeplaza.com",
       password: "admin123",
       role: "admin",
     },
@@ -179,7 +179,7 @@ async function seedVendors() {
     {
       firstName: "Tech",
       lastName: "Store",
-      email: "vendor1@mycommerce.com",
+      email: "vendor1@veeplaza.com",
       password: "vendor123",
       phone: "+2349067897770",
       businessName: "TechHub Electronics",
@@ -219,7 +219,7 @@ async function seedVendors() {
     {
       firstName: "Fashion",
       lastName: "Boutique",
-      email: "vendor2@mycommerce.com",
+      email: "vendor2@veeplaza.com",
       password: "vendor123",
       phone: "+1987654321",
       businessName: "Elegant Fashion Co.",
@@ -259,7 +259,7 @@ async function seedVendors() {
     {
       firstName: "Home",
       lastName: "Garden",
-      email: "vendor3@mycommerce.com",
+      email: "vendor3@veeplaza.com",
       password: "vendor123",
       phone: "+1555666777",
       businessName: "Green Thumb Gardens",
@@ -686,14 +686,12 @@ async function seedDatabase() {
 
     console.log("🎉 Database seeded successfully!");
     console.log("\n📋 Default Login Credentials:");
-    console.log("👤 Admin: admin@mycommerce.com / admin123");
-    console.log("🏪 Vendor 1: vendor1@mycommerce.com / vendor123 (TechHub)");
+    console.log("👤 Admin: admin@veeplaza.com / admin123");
+    console.log("🏪 Vendor 1: vendor1@veeplaza.com / vendor123 (TechHub)");
     console.log(
-      "🏪 Vendor 2: vendor2@mycommerce.com / vendor123 (Elegant Fashion)"
+      "🏪 Vendor 2: vendor2@veeplaza.com / vendor123 (Elegant Fashion)"
     );
-    console.log(
-      "🏪 Vendor 3: vendor3@mycommerce.com / vendor123 (Green Thumb)"
-    );
+    console.log("🏪 Vendor 3: vendor3@veeplaza.com / vendor123 (Green Thumb)");
     console.log("👨‍💻 User: john@example.com / password123");
     console.log("👩‍💻 User: jane@example.com / password123");
     console.log("\n🚀 You can now start the application!");

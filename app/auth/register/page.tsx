@@ -97,7 +97,7 @@ export default function RegisterPage() {
       if (response.ok) {
         toast({
           title: "Account created successfully!",
-          description: "Welcome to MyCommerce. You can now start shopping.",
+          description: "Welcome to VeePlaza. You can now start shopping.",
           duration: 5000,
         })
         router.push("/")

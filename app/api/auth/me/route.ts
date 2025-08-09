@@ -7,7 +7,8 @@ import Vendor from "@/lib/models/Vendor"
 export async function GET(request: NextRequest) {
   try {
     const currentUser = await getCurrentUser()
-    
+    console.log("Current user:", currentUser)
+
     if (!currentUser) {
       return NextResponse.json(
         { error: "Not authenticated" },

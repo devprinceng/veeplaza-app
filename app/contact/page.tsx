@@ -98,7 +98,7 @@ export default function ContactPage() {
               </CardHeader>
               <CardContent>
                 <p className="text-gray-600 mb-2">Send us an email anytime</p>
-                <p className="font-medium text-purple-600">support@mycommerce.com</p>
+                <p className="font-medium text-purple-600">support@veeplaza.com</p>
               </CardContent>
             </Card>
 

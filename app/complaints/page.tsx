@@ -117,7 +117,7 @@ export default function ComplaintsPage() {
                 </div>
                 <div className="flex items-center space-x-1">
                   <Mail className="w-4 h-4" />
-                  <span className="font-medium">urgent@mycommerce.com</span>
+                  <span className="font-medium">urgent@veeplaza.com</span>
                 </div>
               </div>
             </div>

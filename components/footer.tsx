@@ -12,7 +12,7 @@ export function Footer() {
           <div className="space-y-4">
             <div className="flex items-center space-x-2">
               <Store className="h-8 w-8 text-purple-400" />
-              <span className="text-xl font-bold">MyCommerce</span>
+              <span className="text-xl font-bold">VeePlaza</span>
             </div>
             <p className="text-gray-300 text-sm">
               The premier multi-vendor marketplace connecting buyers and sellers worldwide. Discover unique products
@@ -175,7 +175,7 @@ export function Footer() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-gray-300">
             <div className="flex items-center space-x-2">
               <Mail className="h-4 w-4" />
-              <span>support@mycommerce.com</span>
+              <span>support@veeplaza.com</span>
             </div>
             <div className="flex items-center space-x-2">
               <Phone className="h-4 w-4" />
@@ -190,7 +190,7 @@ export function Footer() {
 
         {/* Bottom Bar */}
         <div className="border-t border-gray-800 mt-8 pt-8 flex flex-col md:flex-row justify-between items-center text-sm text-gray-400">
-          <p>&copy; 2024 MyCommerce. All rights reserved.</p>
+          <p>&copy; 2024 VeePlaza. All rights reserved.</p>
           <div className="flex space-x-4 mt-4 md:mt-0">
             <span>Secure payments powered by Paystack</span>
             <span>•</span>

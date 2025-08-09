@@ -32,7 +32,7 @@ export async function POST(request: NextRequest) {
       cloudinary.uploader
         .upload_stream(
           {
-            folder: `mycommerce/product/${vendorId}/${productId}`,
+            folder: `veeplaza/product/${vendorId}/${productId}`,
             resource_type: "auto",
             transformation: [{ width: 800, height: 800, crop: "fill", quality: "auto" }],
           },
