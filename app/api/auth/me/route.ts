@@ -1,14 +1,14 @@
 import { NextRequest, NextResponse } from "next/server"
-import { getCurrentUser } from "@/lib/auth"
+import { getServerSession } from "next-auth"
+import { authOptions } from "@/lib/auth"
 import dbConnect from "@/lib/db"
 import User from "@/lib/models/User"
 import Vendor from "@/lib/models/Vendor"
 
 export async function GET(request: NextRequest) {
   try {
-    const currentUser = await getCurrentUser()
-    console.log("Current user:", currentUser)
-
+    const session = await getServerSession(authOptions)
+    const currentUser = session?.user
     if (!currentUser) {
       return NextResponse.json(
         { error: "Not authenticated" },
@@ -26,7 +26,6 @@ export async function GET(request: NextRequest) {
           { status: 404 }
         )
       }
-
       return NextResponse.json({
         user: {
           id: vendor._id,
@@ -48,7 +47,6 @@ export async function GET(request: NextRequest) {
           { status: 404 }
         )
       }
-
       return NextResponse.json({
         user: {
           id: user._id,
@@ -60,7 +58,6 @@ export async function GET(request: NextRequest) {
         },
       })
     }
-
   } catch (error: any) {
     console.error("Get current user error:", error)
     return NextResponse.json(

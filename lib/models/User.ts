@@ -1,7 +1,41 @@
-import mongoose from "mongoose"
-import bcrypt from "bcryptjs"
+import mongoose, { Document, Model, Schema } from "mongoose";
+import bcrypt from "bcryptjs";
 
-const UserSchema = new mongoose.Schema(
+export interface IUser {
+  firstName: string;
+  lastName: string;
+  email: string;
+  password: string;
+  role: "user" | "admin";
+  isActive: boolean;
+  avatar?: string;
+  address?: {
+    street?: string;
+    city?: string;
+    state?: string;
+    zipCode?: string;
+    country?: string;
+  };
+  phone?: string;
+  dateOfBirth?: Date;
+  preferences?: {
+    newsletter: boolean;
+    notifications: boolean;
+  };
+  emailVerified: boolean;
+  emailVerificationToken?: string;
+  passwordResetToken?: string;
+  passwordResetExpires?: Date;
+}
+
+export interface IUserDocument extends IUser, Document {
+  comparePassword(candidatePassword: string): Promise<boolean>;
+  fullName: string; // from virtual
+}
+
+export interface IUserModel extends Model<IUserDocument> { }
+
+const UserSchema = new Schema<IUserDocument>(
   {
     firstName: {
       type: String,
@@ -20,7 +54,10 @@ const UserSchema = new mongoose.Schema(
       required: [true, "Email is required"],
       unique: true,
       lowercase: true,
-      match: [/^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/, "Please enter a valid email"],
+      match: [
+        /^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/,
+        "Please enter a valid email",
+      ],
     },
     password: {
       type: String,
@@ -52,66 +89,56 @@ const UserSchema = new mongoose.Schema(
       type: String,
       trim: true,
     },
-    dateOfBirth: {
-      type: Date,
-    },
+    dateOfBirth: Date,
     preferences: {
-      newsletter: {
-        type: Boolean,
-        default: false,
-      },
-      notifications: {
-        type: Boolean,
-        default: true,
-      },
+      newsletter: { type: Boolean, default: false },
+      notifications: { type: Boolean, default: true },
     },
     emailVerified: {
       type: Boolean,
       default: false,
     },
-    emailVerificationToken: {
-      type: String,
-    },
-    passwordResetToken: {
-      type: String,
-    },
-    passwordResetExpires: {
-      type: Date,
-    },
+    emailVerificationToken: String,
+    passwordResetToken: String,
+    passwordResetExpires: Date,
   },
   {
     timestamps: true,
-  },
-)
+    toJSON: { virtuals: true },
+    toObject: { virtuals: true },
+  }
+);
 
-// Hash password before saving
-UserSchema.pre("save", async function (next) {
-  if (!this.isModified("password")) return next()
+UserSchema.pre<IUserDocument>("save", async function (next) {
+  if (!this.isModified("password")) return next();
 
   try {
-    const salt = await bcrypt.genSalt(12)
-    this.password = await bcrypt.hash(this.password, salt)
-    next()
+    const salt = await bcrypt.genSalt(12);
+    this.password = await bcrypt.hash(this.password, salt);
+    next();
   } catch (error: any) {
-    next(error)
+    next(error);
   }
-})
+});
 
-// Compare password method
-UserSchema.methods.comparePassword = async function (candidatePassword: string) {
-  return await bcrypt.compare(candidatePassword, this.password)
-}
+UserSchema.methods.comparePassword = async function (
+  candidatePassword: string
+): Promise<boolean> {
+  return await bcrypt.compare(candidatePassword, this.password);
+};
 
-// Get full name virtual
-UserSchema.virtual("fullName").get(function () {
-  return `${this.firstName} ${this.lastName}`
-})
+UserSchema.virtual("fullName").get(function (this: IUserDocument) {
+  return `${this.firstName} ${this.lastName}`;
+});
 
-// Create indexes
-// UserSchema.index({ email: 1 })
-UserSchema.index({ role: 1 })
-UserSchema.index({ createdAt: -1 })
-UserSchema.index({ emailVerificationToken: 1 })
-UserSchema.index({ passwordResetToken: 1 })
+UserSchema.index({ role: 1 });
+UserSchema.index({ createdAt: -1 });
+UserSchema.index({ emailVerificationToken: 1 });
+UserSchema.index({ passwordResetToken: 1 });
 
-export default mongoose.models.User || mongoose.model("User", UserSchema)
+
+const User =
+  (mongoose.models.User as IUserModel) ||
+  mongoose.model<IUserDocument, IUserModel>("User", UserSchema);
+
+export default User;

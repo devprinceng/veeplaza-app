@@ -1,54 +1,35 @@
-import { NextResponse } from 'next/server'
-import type { NextRequest } from 'next/server'
-import { verifyToken } from '@/lib/auth'
+import { withAuth } from "next-auth/middleware";
+import { NextResponse } from "next/server";
 
-export function middleware(request: NextRequest) {
-    const token = request.cookies.get('auth-token')?.value
-    console.log("token x:", token)
+export default withAuth(
+  function middleware(req) {
+    const token = req.nextauth.token;
 
-    // Protected routes
-    const protectedRoutes = ['/admin', '/vendor', '/checkout', '/orders']
-    const vendorRoutes = ['/vendor']
-    const adminRoutes = ['/admin']
-
-    const isProtectedRoute = protectedRoutes.some(route =>
-        request.nextUrl.pathname.startsWith(route)
-    )
-
-    if (isProtectedRoute) {
-        if (!token) {
-            console.log("No token found, redirecting to login");
-
-            return NextResponse.redirect(new URL('/', request.url))
-        }
-
-        try {
-            const user = verifyToken(token)
-            console.log("user token:", user)
-
-            // Check vendor routes
-            if (vendorRoutes.some(route => request.nextUrl.pathname.startsWith(route))) {
-                if (user.role !== 'vendor') {
-                    return NextResponse.redirect(new URL('/auth/login', request.url))
-                }
-            }
-
-            // Check admin routes
-            if (adminRoutes.some(route => request.nextUrl.pathname.startsWith(route))) {
-                if (user.role !== 'admin') {
-                    return NextResponse.redirect(new URL('/', request.url))
-                }
-            }
-
-        } catch (error) {
-            console.error("Token verification failed:", error)
-            return NextResponse.redirect(new URL('/auth/login', request.url))
-        }
+    // Redirect to login if no token for protected routes
+    if (!token) {
+      return NextResponse.redirect(new URL("/auth/login", req.url));
     }
 
-    return NextResponse.next()
-}
+    // Role-based access control
+    const path = req.nextUrl.pathname;
+
+    if (path.startsWith("/admin") && token.role !== "admin") {
+      return NextResponse.redirect(new URL("/", req.url));
+    }
+
+    if (path.startsWith("/vendor") && token.role !== "vendor") {
+      return NextResponse.redirect(new URL("/", req.url));
+    }
+
+    return NextResponse.next();
+  },
+  {
+    callbacks: {
+      authorized: ({ token }) => !!token, // Only allow signed-in users
+    },
+  }
+);
 
 export const config = {
-    matcher: ['/admin/:path*', '/vendor/:path*', '/checkout', '/orders/:path*'],
-}
+  matcher: ["/admin/:path*", "/vendor/:path*", "/checkout", "/orders/:path*"],
+};

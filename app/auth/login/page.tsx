@@ -3,22 +3,20 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
+import { signIn } from "next-auth/react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useToast } from "@/hooks/use-toast"
-import { Eye, EyeOff, ShoppingBag } from 'lucide-react'
+import { Eye, EyeOff, ShoppingBag } from "lucide-react"
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [userType, setUserType] = useState("user")
-  const [formData, setFormData] = useState({
-    email: "",
-    password: "",
-  })
+  const [formData, setFormData] = useState({ email: "", password: "" })
   const router = useRouter()
   const { toast } = useToast()
 
@@ -31,45 +29,42 @@ export default function LoginPage() {
     setIsLoading(true)
 
     try {
-      const response = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          ...formData,
-          userType,
-        }),
+      const res = await signIn("credentials", {
+        email: formData.email,
+        password: formData.password,
+        userType,
+        redirect: false,
       })
 
-      const data = await response.json()
-
-      if (response.ok) {
-        toast({
-          title: "Login successful!",
-          description: `Welcome back, ${data.user.firstName} oh!`,
-        })
-
-        // Redirect based on user role
-        if (data.user.role === "admin") {
-          router.push("/admin")
-        } else if (data.user.role === "vendor") {
-          console.log("Redirecting to vendor dashboard")
-          router.push("/vendor/dashboard")
-        } else {
-          router.push("/")
-        }
-      } else {
+      if (res?.error) {
         toast({
           title: "Login failed",
-          description: data.error || "Please check your credentials and try again.",
+          description: res.error,
           variant: "destructive",
         })
+        return
       }
-    } catch (error) {
+
+      // Get the session to check role
+      const sessionRes = await fetch("/api/auth/session")
+      const session = await sessionRes.json()
+
+      toast({
+        title: "Login successful!",
+        description: `Welcome back, ${session.user.firstName}!`,
+      })
+
+      if (session.user.role === "admin") {
+        router.push("/admin")
+      } else if (session.user.role === "vendor") {
+        router.push("/vendor/dashboard")
+      } else {
+        router.push("/")
+      }
+    } catch (err) {
       toast({
         title: "Login failed",
-        description: "An error occurred. Please try again.",
+        description: "Something went wrong. Please try again.",
         variant: "destructive",
       })
     } finally {
@@ -89,7 +84,10 @@ export default function LoginPage() {
           <h2 className="text-3xl font-bold text-gray-900">Sign in to your account</h2>
           <p className="mt-2 text-sm text-gray-600">
             Or{" "}
-            <Link href="/auth/register" className="font-medium text-purple-600 hover:text-purple-500">
+            <Link
+              href="/auth/register"
+              className="font-medium text-purple-600 hover:text-purple-500"
+            >
               create a new account
             </Link>
           </p>
@@ -98,7 +96,9 @@ export default function LoginPage() {
         <Card>
           <CardHeader>
             <CardTitle>Login</CardTitle>
-            <CardDescription>Choose your account type and enter your credentials</CardDescription>
+            <CardDescription>
+              Choose your account type and enter your credentials
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <Tabs value={userType} onValueChange={setUserType} className="w-full">
@@ -107,6 +107,7 @@ export default function LoginPage() {
                 <TabsTrigger value="vendor">Vendor</TabsTrigger>
               </TabsList>
 
+              {/* User Login */}
               <TabsContent value="user" className="space-y-4 mt-6">
                 <form onSubmit={handleSubmit} className="space-y-4">
                   <div className="space-y-2">
@@ -146,14 +147,6 @@ export default function LoginPage() {
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between">
-                    <div className="text-sm">
-                      <Link href="/auth/forgot-password" className="font-medium text-purple-600 hover:text-purple-500">
-                        Forgot your password?
-                      </Link>
-                    </div>
-                  </div>
-
                   <Button
                     type="submit"
                     disabled={isLoading}
@@ -164,6 +157,7 @@ export default function LoginPage() {
                 </form>
               </TabsContent>
 
+              {/* Vendor Login */}
               <TabsContent value="vendor" className="space-y-4 mt-6">
                 <form onSubmit={handleSubmit} className="space-y-4">
                   <div className="space-y-2">
@@ -203,14 +197,6 @@ export default function LoginPage() {
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between">
-                    <div className="text-sm">
-                      <Link href="/auth/forgot-password" className="font-medium text-purple-600 hover:text-purple-500">
-                        Forgot your password?
-                      </Link>
-                    </div>
-                  </div>
-
                   <Button
                     type="submit"
                     disabled={isLoading}
@@ -221,42 +207,6 @@ export default function LoginPage() {
                 </form>
               </TabsContent>
             </Tabs>
-
-            <div className="mt-6">
-              <div className="relative">
-                <div className="absolute inset-0 flex items-center">
-                  <div className="w-full border-t border-gray-300" />
-                </div>
-                <div className="relative flex justify-center text-sm">
-                  <span className="px-2 bg-white text-gray-500">New to VeePlaza?</span>
-                </div>
-              </div>
-
-              <div className="mt-6 grid grid-cols-1 gap-3">
-                <Link href="/auth/register">
-                  <Button variant="outline" className="w-full">
-                    Create Account
-                  </Button>
-                </Link>
-                <Link href="/vendor/register">
-                  <Button variant="outline" className="w-full">
-                    Become a Vendor
-                  </Button>
-                </Link>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Demo Credentials */}
-        <Card className="bg-blue-50 border-blue-200">
-          <CardHeader>
-            <CardTitle className="text-sm text-blue-800">Demo Credentials</CardTitle>
-          </CardHeader>
-          <CardContent className="text-xs text-blue-700 space-y-1">
-            <p><strong>Customer:</strong> john@example.com / password123</p>
-            <p><strong>Vendor:</strong> vendor1@veeplaza.com / vendor123</p>
-            <p><strong>Admin:</strong> admin@veeplaza.com / admin123</p>
           </CardContent>
         </Card>
       </div>
