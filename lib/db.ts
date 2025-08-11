@@ -1,6 +1,15 @@
 import mongoose from "mongoose"
 
-const MONGODB_URI: string = process.env.MONGODB_URI || ""
+let MONGODB_URI: string
+// change dbcon based on your environment
+if (process.env.NODE_ENV !== "production") {
+  mongoose.set("debug", true) // Enable debug mode in development
+  MONGODB_URI = process.env.MONGODB_URI_DEV || ""
+} else {
+  mongoose.set("debug", false) // Disable debug mode in production
+  MONGODB_URI = process.env.MONGODB_URI || ""
+}
+
 
 if (!MONGODB_URI) {
   throw new Error("Please define the MONGODB_URI environment variable inside .env.local")
