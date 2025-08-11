@@ -179,18 +179,18 @@ export function Footer() {
             </div>
             <div className="flex items-center space-x-2">
               <Phone className="h-4 w-4" />
-              <span>+1 (555) 123-4567</span>
+              <span>+234 (905) 145-4429</span>
             </div>
             <div className="flex items-center space-x-2">
               <MapPin className="h-4 w-4" />
-              <span>123 Commerce St, Business City, BC 12345</span>
+              <span>12 Ekpo Abasi Street, Calabar South</span>
             </div>
           </div>
         </div>
 
         {/* Bottom Bar */}
         <div className="border-t border-gray-800 mt-8 pt-8 flex flex-col md:flex-row justify-between items-center text-sm text-gray-400">
-          <p>&copy; 2024 VeePlaza. All rights reserved.</p>
+          <p>&copy; 2025 VeePlaza. All rights reserved.</p>
           <div className="flex space-x-4 mt-4 md:mt-0">
             <span>Secure payments powered by Paystack</span>
             <span>•</span>
